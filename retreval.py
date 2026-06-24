@@ -1,9 +1,8 @@
-from re import search
-
 from dotenv import load_dotenv
 import os
-from langchain_community.document_loaders import TextLoader
-from langchain_text_splitters import CharacterTextSplitter
+from operator import itemgetter
+from langchain_core.runnables import RunnablePassthrough
+from langchain_core.output_parsers import StrOutputParser
 from langchain_pinecone import PineconeVectorStore
 from langchain_ollama import OllamaEmbeddings, ChatOllama
 from langchain_core.prompts import ChatPromptTemplate
@@ -44,12 +43,27 @@ def retrieval_chain_withou_lcel(query: str):
     return response.content
 
 
+def create_retrieval_chain_with_lcel():
+    """
+    Create a retrieval chain using LCEL
+    :return: A chain that can be invoked with {"question":",,,,"}
+    """
+    retrieval_chain = (
+        RunnablePassthrough.assign(context=itemgetter("question") | retriever | format_docs
+        )
+        | prompt_template
+        | llm
+        | StrOutputParser()
+    )
+    return retrieval_chain
 
 if __name__ == "__main__":
     print("Retrieving")
 
     #Query
-    query = "What is Pinecone in machine learning in 100 words."
-    print(retrieval_chain_withou_lcel(query=query))
+    query = "What is Pinecone in machine learning in 50 words."
+    chain_with_lcel = create_retrieval_chain_with_lcel()
+    result_with_lcel = chain_with_lcel.invoke({"question": query})
+    print(f"\n Answer: - \n {result_with_lcel}")
 
 
