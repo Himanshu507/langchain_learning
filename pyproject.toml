@@ -12,6 +12,8 @@ dependencies = [
     "langchain-ollama>=1.1.0",
     "langchain-pinecone>=0.2.13",
     "langchainhub>=0.1.21",
+    "langgraph>=1.2.7",
+    "logger>=1.4",
     "python-dotenv>=1.2.1",
     "tavily-python>=0.7.26",
 ]
